@@ -16,6 +16,7 @@ blocked_users = {
     902230731567276112: far_future,
     725168237016252507: far_future,
     909830608623120457: far_future,
+    902230731567276112: far_futute,
     901746258404839454: far_future
 }
 
