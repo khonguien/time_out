@@ -1,3 +1,4 @@
+import os
 import discord
 from discord.ext import commands
 import datetime
@@ -69,4 +70,6 @@ async def status(ctx):
         await ctx.send("Trạng thái: Đang tắt.")
 
 keep_alive()
-bot.run('MTQ5Nzg5NDYyMTg1MjczMzUxMA.Gkpp3k.YRnxu419pXlLo_IBFrfG9e7Xcdv3g11Qotl6Tg')
+token = os.getenv('BOT_TOKEN')
+bot.run(token)
+# bot.run('MTQ5Nzg5NDYyMTg1MjczMzUxMA.Gkpp3k.YRnxu419pXlLo_IBFrfG9e7Xcdv3g11Qotl6Tg')
