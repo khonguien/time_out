@@ -72,4 +72,3 @@ async def status(ctx):
 keep_alive()
 token = os.getenv('BOT_TOKEN')
 bot.run(token)
-# bot.run('MTQ5Nzg5NDYyMTg1MjczMzUxMA.Gkpp3k.YRnxu419pXlLo_IBFrfG9e7Xcdv3g11Qotl6Tg')
