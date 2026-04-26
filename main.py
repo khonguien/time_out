@@ -24,7 +24,7 @@ intents.members = True
 
 bot = commands.Bot(command_prefix='!', intents=intents)
 
-TARGET_USER_ID = 902230731567276112
+TARGET_USER_ID = 470571515461632030
 blocking_end_time = None
 
 @bot.event
