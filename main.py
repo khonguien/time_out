@@ -1,22 +1,7 @@
-import os
 import discord
 from discord.ext import commands
 import datetime
-from flask import Flask
-from threading import Thread
-
-app = Flask('')
-
-@app.route('/')
-def home():
-    return "Bot is running"
-
-def run_web():
-    app.run(host='0.0.0.0', port=8080)
-
-def keep_alive():
-    t = Thread(target=run_web)
-    t.start()
+import os # Added this
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -24,51 +9,58 @@ intents.members = True
 
 bot = commands.Bot(command_prefix='!', intents=intents)
 
-TARGET_USER_ID = 470571515461632030
-blocking_end_time = None
+# Fix: Initialize as a Dictionary
+# If you want to pre-block someone, give them a far-future date
+far_future = datetime.datetime(2030, 1, 1)
+blocked_users = {
+    902230731567276112: far_future,
+    725168237016252507: far_future,
+    909830608623120457: far_future,
+    901746258404839454: far_future
+}
 
 @bot.event
 async def on_ready():
     print(f'Logged in as {bot.user.name}')
+    print('System is ready to block multiple targets.')
+    print('------')
+
+@bot.command()
+async def block(ctx, member: discord.Member, minutes: int):
+    expiry_time = datetime.datetime.now() + datetime.timedelta(minutes=minutes)
+    
+    # This now works because blocked_users is a dictionary
+    blocked_users[member.id] = expiry_time
+    
+    await ctx.send(f"Target locked: {member.display_name}. Messages will be deleted until {expiry_time.strftime('%H:%M:%S')}.")
 
 @bot.event
 async def on_message(message):
-    global blocking_end_time
-
     if message.author == bot.user:
         return
 
-    if message.author.id == TARGET_USER_ID:
-        if blocking_end_time and datetime.datetime.now() < blocking_end_time:
+    # Check if the sender is in our blacklist
+    if message.author.id in blocked_users:
+        expiry_time = blocked_users[message.author.id]
+        
+        # Check if the block period is still active
+        if datetime.datetime.now() < expiry_time:
             try:
                 await message.delete()
-            except:
-                pass
-        return
+            except discord.Forbidden:
+                print(f"Permission error: Cannot delete message from {message.author.name}.")
+            return
+        else:
+            # Clean up: Remove user from blacklist if time is up
+            del blocked_users[message.author.id]
 
     await bot.process_commands(message)
 
-@bot.command()
-async def start(ctx, minutes: int = 5):
-    global blocking_end_time
-    blocking_end_time = datetime.datetime.now() + datetime.timedelta(minutes=minutes)
-    await ctx.send(f"✅ Đã bật chặn ID {TARGET_USER_ID} trong {minutes} phút.")
+# Note: Only keep keep_alive() if you have the function defined elsewhere in your project
+# keep_alive() 
 
-@bot.command()
-async def stop(ctx):
-    global blocking_end_time
-    blocking_end_time = None
-    await ctx.send("⏹️ Đã tắt chặn thủ công.")
-
-@bot.command()
-async def status(ctx):
-    global blocking_end_time
-    if blocking_end_time and datetime.datetime.now() < blocking_end_time:
-        remaining = (blocking_end_time - datetime.datetime.now()).seconds // 60
-        await ctx.send(f"Trạng thái: Đang chặn (Còn {remaining} phút).")
-    else:
-        await ctx.send("Trạng thái: Đang tắt.")
-
-keep_alive()
 token = os.getenv('BOT_TOKEN')
-bot.run(token)
+if token:
+    bot.run(token)
+else:
+    print("Error: No token found. Check your environment variables.")
